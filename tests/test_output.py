@@ -255,3 +255,14 @@ def test_counts_line(sample_out):
     result, _ = sample_out
     assert format_counts(result) == (
         "47 rows = 24 stuck + 16 not stuck + 4 closed + 3 flagged (adds up)")
+
+
+def test_blank_status_keeps_the_block_whole(config, write_csv, tmp_path):
+    path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,Mike,,2026-11-01,"))
+    out = tmp_path / "out"
+    write_outputs(build(path, config), out)
+    body = read_eml(out / "stuck-mike.eml").get_content()
+    block = block_for(body, "Ann Doe")
+    assert field(block, "Status") == "(no status)"
+    assert field(block, "Next action") == "Check the status in the system"
+    assert "(no status)" in (out / "report.html").read_text(encoding="utf-8")

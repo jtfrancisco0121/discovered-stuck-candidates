@@ -63,7 +63,7 @@ def _row_cells(entry, no_manager=False):
             action = "Find the hiring manager"
         else:
             action = f"Find the hiring manager, then: {action[0].lower()}{action[1:]}"
-    return [entry.row.name, entry.row.job or "(no job title)", entry.row.status, why, days, action]
+    return [entry.row.name, entry.row.job or "(no job title)", entry.row.status or "(no status)", why, days, action]
 
 
 def _wrap(text, indent="", first_indent=None):
@@ -79,7 +79,8 @@ def candidate_block(cells):
     lines = [_wrap(f"{name}, {job}", indent="    ", first_indent="")]
     for label, value in zip(BLOCK_LABELS, [status, why, days, action]):
         first = f"  {label + ':':<{label_width}}"
-        lines.append(_wrap(str(value), indent=" " * len(first), first_indent=first))
+        # An empty value would wrap to nothing and drop the label, splitting the block in two.
+        lines.append(_wrap(str(value) or "-", indent=" " * len(first), first_indent=first))
     return "\n".join(lines)
 
 
