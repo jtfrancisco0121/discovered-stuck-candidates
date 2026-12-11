@@ -1,0 +1,11 @@
+$ .venv/bin/python stuck.py evidence/messy/input.csv --as-of 2026-11-30 --out evidence/messy
+Stuck candidates as of 2026-11-30 (file: input.csv)
+  Note: ignored unknown column(s): Recruiter Notes, Source
+  Sara Lind: 5 stuck
+  Tom Becker: 4 stuck
+  No hiring manager: 3 open, 2 stuck -> evidence/messy/stuck-no-hiring-manager.eml
+  Email drafts: 3 in evidence/messy/
+  Data issues: 20 (15 rows left off the lists) -> evidence/messy/issues.csv
+  Full report: evidence/messy/report.html
+Counts: 32 rows = 11 stuck + 5 not stuck + 1 closed + 15 flagged (adds up)
+[exit code: 0]

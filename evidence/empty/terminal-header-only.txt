@@ -1,0 +1,8 @@
+$ .venv/bin/python stuck.py evidence/empty/header-only.csv --as-of 2026-11-30 --out evidence/empty
+Stuck candidates as of 2026-11-30 (file: header-only.csv)
+The file has no candidate rows. Wrote an empty report.
+  Email drafts: 0 in evidence/empty/
+  Data issues: 0 (0 rows left off the lists) -> evidence/empty/issues.csv
+  Full report: evidence/empty/report.html
+Counts: 0 rows = 0 stuck + 0 not stuck + 0 closed + 0 flagged (adds up)
+[exit code: 0]

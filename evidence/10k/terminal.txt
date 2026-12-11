@@ -1,0 +1,16 @@
+$ time .venv/bin/python stuck.py evidence/10k/input.csv --as-of 2026-11-30 --out evidence/10k
+Stuck candidates as of 2026-11-30 (file: input.csv)
+  Alex Reed: 1480 stuck
+  Dana Wu: 1469 stuck
+  Jo Park: 1496 stuck
+  Mike Torres: 1510 stuck
+  No hiring manager: 1659 open, 1450 stuck -> evidence/10k/stuck-no-hiring-manager.eml
+  Email drafts: 5 in evidence/10k/
+  Data issues: 1729 (0 rows left off the lists) -> evidence/10k/issues.csv
+  Full report: evidence/10k/report.html
+Counts: 10000 rows = 7405 stuck + 1067 not stuck + 1528 closed + 0 flagged (adds up)
+[exit code: 0]
+
+real	0.299s
+user	0.279s
+sys	0.012s
