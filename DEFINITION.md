@@ -62,8 +62,8 @@ to the number of rows in the file.
 In the output folder (`out/` unless you choose another):
 
 - One email draft (`.eml`) per hiring manager with at least one stuck candidate. It opens in Outlook, Apple Mail or
-  Thunderbird with the "To" left blank: add the address, read it, send. Each line: candidate, job, status, why stuck,
-  days stuck, next action.
+  Thunderbird with the "To" left blank: add the address, read it, send. One short block per candidate: name and job,
+  then status, why stuck, days stuck, next action. No line is longer than 78 characters, so it reads on a phone.
 - `stuck-no-hiring-manager.eml`: the "No hiring manager" list, addressed to the office manager.
 - `report.html`: everything on one page, for the office manager: the counts, every manager's list (including managers
   with nothing stuck), the "No hiring manager" list, and every data issue.

@@ -3,6 +3,7 @@
 import csv
 import html
 import re
+import textwrap
 from email.message import EmailMessage
 from email.utils import formatdate
 from pathlib import Path
@@ -14,6 +15,8 @@ ISSUE_HEADERS = ["Line", "Reason", "What the tool did", "Left Off Lists", "Candi
                  "Hiring Manager", "Status", "Status Date", "Assessment Score"]
 ISSUE_FIELDS = ["name", "email", "job", "manager", "status", "status_date", "score"]
 NO_MANAGER_FILE = "stuck-no-hiring-manager.eml"
+EMAIL_WIDTH = 78  # longest line in an email body; wider lines wrap badly in Mail, Outlook and on phones
+BLOCK_LABELS = ["Status", "Why stuck", "Days stuck", "Next action"]
 
 
 def nice_date(day):
@@ -63,13 +66,25 @@ def _row_cells(entry, no_manager=False):
     return [entry.row.name, entry.row.job or "(no job title)", entry.row.status, why, days, action]
 
 
-def text_table(rows):
-    widths = [max(len(str(r[i])) for r in [TABLE_HEADERS, *rows]) for i in range(len(TABLE_HEADERS))]
+def _wrap(text, indent="", first_indent=None):
+    """Wrap text to EMAIL_WIDTH; a word longer than a line is split rather than allowed to overflow."""
+    return textwrap.fill(text, EMAIL_WIDTH, initial_indent=indent if first_indent is None else first_indent,
+                         subsequent_indent=indent, break_on_hyphens=False)
 
-    def line(cells):
-        return " | ".join(str(c).ljust(w) for c, w in zip(cells, widths)).rstrip()
 
-    return "\n".join([line(TABLE_HEADERS), "-+-".join("-" * w for w in widths), *(line(r) for r in rows)])
+def candidate_block(cells):
+    """One candidate as a short block: name and job, then status, why stuck, days stuck, next action."""
+    name, job, status, why, days, action = cells
+    label_width = max(len(label) for label in BLOCK_LABELS) + 2  # "Next action: "
+    lines = [_wrap(f"{name}, {job}", indent="    ", first_indent="")]
+    for label, value in zip(BLOCK_LABELS, [status, why, days, action]):
+        first = f"  {label + ':':<{label_width}}"
+        lines.append(_wrap(str(value), indent=" " * len(first), first_indent=first))
+    return "\n".join(lines)
+
+
+def candidate_blocks(rows):
+    return "\n\n".join(candidate_block(cells) for cells in rows)
 
 
 def _limit_text(entries):
@@ -81,17 +96,18 @@ def _manager_email(manager, entries, result):
     first_name = manager.split()[0]
     count = len(entries)
     noun = "candidate" if count == 1 else "candidates"
+    these = f"These {count} candidates have" if count != 1 else "This candidate has"
     lines = [
         f"Hi {first_name},",
         "",
-        f"These {count} {noun} have been in the same status for {_limit_text(entries)} "
-        f"(counted to {nice_date(result.as_of)}). Each line says why, and the next step.",
+        _wrap(f"{these} been in the same status for {_limit_text(entries)} "
+              f"(counted to {nice_date(result.as_of)}). Each one says why, and the next step."),
         "",
-        text_table([_row_cells(e) for e in entries]),
+        candidate_blocks([_row_cells(e) for e in entries]),
         "",
     ]
     if any(e.days is None for e in entries):
-        lines += ["Days stuck 'unknown': the status date is missing in the system. Please check it.", ""]
+        lines += [_wrap("Days stuck 'unknown': the status date is missing in the system. Please check it."), ""]
     lines += ["Thanks,", ""]
     subject = f"{manager}: {count} stuck {noun} (as of {nice_date(result.as_of)})"
     return subject, "\n".join(lines)
@@ -103,13 +119,13 @@ def _no_manager_email(result):
     lines = [
         "Hi,",
         "",
-        f"These {len(entries)} open candidates have no hiring manager in the export, so nobody was emailed "
-        f"about them. {stuck} of them have been in the same status for more than {result.threshold_days} days "
-        f"(counted to {nice_date(result.as_of)}).",
+        _wrap(f"These {len(entries)} open candidates have no hiring manager in the export, so nobody was "
+              f"emailed about them. {stuck} of them have been in the same status for more than "
+              f"{result.threshold_days} days (counted to {nice_date(result.as_of)})."),
         "",
-        text_table([_row_cells(e, no_manager=True) for e in entries]),
+        candidate_blocks([_row_cells(e, no_manager=True) for e in entries]),
         "",
-        "Please add the hiring manager in the system, or forward this list to the right person.",
+        _wrap("Please add the hiring manager in the system, or forward this list to the right person."),
         "",
         "Thanks,",
         "",

@@ -2,8 +2,8 @@
 
 Turns the weekly applicant export into one "stuck candidates" email draft per hiring manager, ready to send.
 
-Each line of a draft says who the candidate is, which job, their status, why they are stuck, how many days, and the
-suggested next action. What "stuck" means, and how messy data is handled, is written down in
+Each draft has one short block per candidate: who they are and which job, then their status, why they are stuck, how
+many days, and the suggested next action. What "stuck" means, and how messy data is handled, is written down in
 [DEFINITION.md](DEFINITION.md).
 
 ## Run it (under 10 minutes)

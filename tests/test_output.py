@@ -18,6 +18,27 @@ def read_eml(path):
     return email.message_from_bytes(path.read_bytes(), policy=policy.default)
 
 
+def block_for(body, name):
+    """The candidate's block in an email body: the lines from their name line up to the next blank line."""
+    blocks = [b.splitlines() for b in body.split("\n\n")]
+    found = [b for b in blocks if b and b[0].startswith(name + ",")]
+    assert len(found) == 1, f"expected one block for {name}, found {len(found)}"
+    return found[0]
+
+
+def field(block, label):
+    """The value of 'Label: value' in a block, joining wrapped continuation lines."""
+    for i, line in enumerate(block):
+        if line.startswith(f"  {label}:"):
+            value = [line.split(":", 1)[1].strip()]
+            for more in block[i + 1:]:
+                if not more.startswith(" " * 4):  # the next label line ends the wrapped value
+                    break
+                value.append(more.strip())
+            return " ".join(value)
+    raise AssertionError(f"no {label!r} in {block}")
+
+
 @pytest.fixture
 def sample_out(config, tmp_path):
     out = tmp_path / "out"
@@ -45,32 +66,80 @@ def test_manager_email_lists_exactly_their_stuck_candidates(sample_out):
     result, out = sample_out
     body = read_eml(out / "stuck-dana-wu.eml").get_content()
     assert body.startswith("Hi Dana,")
-    for header in ("Candidate", "Job", "Status", "Why stuck", "Days stuck", "Next action"):
-        assert header in body
     for entry in result.by_manager["Dana Wu"]:
-        assert entry.row.name in body
+        block_for(body, entry.row.name)
     for not_listed in ("Carla Patel", "Quinn Brown", "Mike Torres", "Hana Smith"):
         assert not_listed not in body
-    kai = next(line for line in body.splitlines() if line.startswith("Kai Lopez"))
-    assert "Interview Scheduled" in kai and "| 20 " in kai and "Record the outcome" in kai
-    pia = next(line for line in body.splitlines() if line.startswith("Pia Lee"))
-    assert "unknown" in pia and "check the date" in pia
+
+
+def test_each_candidate_is_one_short_block(sample_out):
+    _, out = sample_out
+    body = read_eml(out / "stuck-dana-wu.eml").get_content()
+    kai = block_for(body, "Kai Lopez")
+    assert kai[0] == "Kai Lopez, Office Assistant"
+    assert field(kai, "Status") == "Interview Scheduled"
+    assert field(kai, "Why stuck") == "Interview likely passed, no outcome recorded"
+    assert field(kai, "Days stuck") == "20"
+    assert field(kai, "Next action") == "Record the outcome"
+    labels = [line.split(":")[0].strip() for line in kai[1:] if not line.startswith(" " * 4)]
+    assert labels == ["Status", "Why stuck", "Days stuck", "Next action"]
+    pia = block_for(body, "Pia Lee")
+    assert field(pia, "Days stuck") == "unknown" and "check the date" in field(pia, "Why stuck")
+
+
+def test_no_table_in_the_email(sample_out):
+    _, out = sample_out
+    for path in out.glob("*.eml"):
+        body = read_eml(path).get_content()
+        assert " | " not in body and "-+-" not in body
 
 
 def test_assessment_score_is_shown_in_the_email(sample_out):
     _, out = sample_out
     body = read_eml(out / "stuck-dana-wu.eml").get_content()
-    omar = next(line for line in body.splitlines() if line.startswith("Omar Patel"))
-    assert "Call them (score: 72)" in omar
+    assert field(block_for(body, "Omar Patel"), "Next action") == "Call them (score: 72)"
 
 
-def test_table_columns_line_up(sample_out):
-    _, out = sample_out
+def test_mike_torres_email_has_one_block_per_stuck_candidate(sample_out):
+    result, out = sample_out
     body = read_eml(out / "stuck-mike-torres.eml").get_content()
-    table = [line for line in body.splitlines() if line.count(" | ") == 5]
-    assert len(table) == 1 + 6  # header + 6 stuck candidates
-    positions = {tuple(i for i, ch in enumerate(line) if ch == "|") for line in table}
-    assert len(positions) == 1
+    entries = result.by_manager["Mike Torres"]
+    assert len(entries) == 6
+    blocks = [b.splitlines() for b in body.split("\n\n") if "  Next action:" in b]
+    assert sorted(b[0] for b in blocks) == sorted(f"{e.row.name}, {e.row.job}" for e in entries)
+
+
+def assert_lines_fit(body, limit=78):
+    long_lines = [line for line in body.splitlines() if len(line) > limit]
+    assert long_lines == []
+
+
+def test_no_email_body_line_is_longer_than_78_characters(sample_out):
+    _, out = sample_out
+    paths = sorted(out.glob("*.eml"))
+    assert len(paths) == 3
+    for path in paths:
+        assert_lines_fit(read_eml(path).get_content())
+
+
+def test_long_values_wrap_to_78_characters_and_lose_nothing(config, write_csv, tmp_path):
+    name = "Maximiliana Alexandrina Featherstonehaugh-Cholmondeley de la Vega-Rodriguez"
+    job = "Senior Customer Experience and Operations Coordinator (Night Shift, Warehouse 3)"
+    word = "X" * 100  # one word longer than a whole line
+    path = write_csv(csv_text(
+        f'{name},m@example.com,"{job}",Bartholomew Christophersen-Wolfeschlegelsteinhausen,Offer Sent,2026-11-01,',
+        f"{word},w@example.com,Clerk,,Offer Sent,2026-11-01,",
+    ))
+    out = tmp_path / "out"
+    write_outputs(build(path, config), out)
+    manager = read_eml(next(p for p in out.glob("stuck-b*.eml"))).get_content()
+    no_manager = read_eml(out / "stuck-no-hiring-manager.eml").get_content()
+    for body in (manager, no_manager):
+        assert_lines_fit(body)
+    flat = " ".join(manager.split())
+    assert name in flat and job in flat
+    assert "This candidate has been in the same status" in flat
+    assert word in "".join(no_manager.split())
 
 
 def test_no_manager_email_holds_every_electrician(sample_out):
