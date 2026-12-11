@@ -9,47 +9,62 @@ many days, and the suggested next action. What "stuck" means, and how messy data
 ## Run it (under 10 minutes)
 
 You need Python 3.9 or newer (the `python3` that ships with macOS is 3.9 and works). Nothing else to install.
+On Windows, use `py` instead of `python3` in every command below.
 
-1. Check Python:
+1. Open Terminal: press Cmd+Space, type `Terminal`, press Enter. Then check Python:
 
    ```
    python3 --version
    ```
 
-   On Windows, use `py` instead of `python3` in every command below. If Python is missing, install it from
-   https://www.python.org/downloads/ (tick "Add Python to PATH" on Windows).
+   You should see `Python 3.9` or higher. On a new Mac, a box may ask to install the "command line developer
+   tools" instead: click Install, wait for it to finish (it can take several minutes), then run the command again.
+   If Python is still missing, install it from https://www.python.org/downloads/ (on Windows, tick "Add Python to
+   PATH").
 
-2. Get the tool: download this repository (green "Code" button, then "Download ZIP") and unzip it, or
-   `git clone` it. Open a terminal in the unzipped folder.
+2. Get the tool: on the repository page, click the green "Code" button, then "Download ZIP". Double-click the ZIP in
+   Downloads to unzip it. In Terminal, type `cd ` (with a space after it), drag the unzipped folder from Finder into
+   the Terminal window, and press Enter. (Or `git clone` the repository and `cd` into it.)
 
-3. Export last week's applicants to a CSV file, then run:
-
-   ```
-   python3 stuck.py path/to/export.csv
-   ```
-
-   To try it first on the sample file that comes with the tool:
+3. Try it on the sample file that comes with the tool:
 
    ```
    python3 stuck.py tests/fixtures/sample-export.csv --as-of 2026-11-30
    ```
 
-4. Open the `out` folder:
+   The last line should read `Counts: 47 rows = 24 stuck + 16 not stuck + 4 closed + 3 flagged (adds up)`.
+
+4. Now your own file. Export last week's applicants to a CSV file. In Terminal, type `python3 stuck.py ` (with a
+   space at the end), drag the CSV file from Finder into the Terminal window, and press Enter. Dragging fills in
+   the file's location for you. If you type it instead and the name has spaces, put it in quotes:
+
+   ```
+   python3 stuck.py "/Users/you/Downloads/Applicants Export.csv"
+   ```
+
+   Days are counted up to today. To count up to another day, for example the day of the export, add
+   `--as-of 2026-11-30`.
+
+5. Open the results:
+
+   ```
+   open out
+   ```
+
+   (On Windows: `start out`.) The `out` folder is inside the tool's folder and holds:
 
    - `stuck-<manager>.eml`: one email draft per hiring manager who has stuck candidates. Double-click to open it in
-     Outlook, Apple Mail or Thunderbird, fill in the "To" address, read it, send.
+     Outlook, Apple Mail or Thunderbird, fill in the "To" address, read it, send. If Apple Mail shows it as a message
+     you cannot edit, choose Message > Send Again to turn it into an editable draft.
    - `stuck-no-hiring-manager.eml`: candidates with no hiring manager in the export, for you to assign or forward.
    - `report.html`: everything on one page (counts, every manager, data issues). Opens in any browser.
    - `issues.csv`: every row that could not be handled cleanly, with its line number in the export and the reason.
      Opens in Excel.
 
-The last line in the terminal shows the counts, for example:
+   Each run replaces the drafts from the last run.
 
-```
-Counts: 47 rows = 24 stuck + 16 not stuck + 4 closed + 3 flagged (adds up)
-```
-
-Every row in the file is in exactly one of those groups, so nothing is lost without you being told.
+The last line in the terminal always shows the counts. Every row in the file is in exactly one of those groups, so
+nothing is lost without you being told.
 
 ## Options
 
