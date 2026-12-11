@@ -8,7 +8,7 @@ suggested next action. What "stuck" means, and how messy data is handled, is wri
 
 ## Run it (under 10 minutes)
 
-You need Python 3.10 or newer. Nothing else to install.
+You need Python 3.9 or newer (the `python3` that ships with macOS is 3.9 and works). Nothing else to install.
 
 1. Check Python:
 
@@ -93,6 +93,14 @@ python3 -m venv .venv
 ```
 
 The tool itself uses only the Python standard library; pytest is needed only to run the tests.
+
+The tests must pass on Python 3.9 as well as newer versions. To check with the Python that ships with macOS:
+
+```
+/usr/bin/python3 -m venv .venv39
+.venv39/bin/pip install -r requirements-dev.txt
+.venv39/bin/pytest -q
+```
 
 ## How it is built
 
