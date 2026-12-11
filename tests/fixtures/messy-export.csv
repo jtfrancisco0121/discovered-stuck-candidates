@@ -1,0 +1,19 @@
+  STATUS ,candidate name,Job,Hiring_Manager,Status  Date,E-mail,Source,Score
+Interview Scheduled,Ava Stone,Roofer,Gus Hale,2026-11-01,ava.stone@example.com,web,
+ offer SENT ,Ben Ortiz,Roofer,gus  hale,11/25/2026,ben.ortiz@example.com,referral,
+Rejected,Cy Park,Roofer,Gus Hale,01 Nov 2026,cy.park@example.com,web,
+Hired,Di Moss,Roofer,Gus Hale,2026-11-02,di.moss@example.com,web,
+New candidate,Ed Fry,Painter,Iva Cole,2026-02-30,ed.fry@example.com,web,
+New candidate,Flo Wynn,Painter,Iva Cole,2026-12-25,flo.wynn@example.com,web,
+Send Assessment,Gil Roy,Painter,,2026-11-10,gil.roy@example.com,web,
+Assessment Completed,Hal Dunn,Painter,Iva Cole,,hal.dunn@example.com,web,77
+,,,,,,,
+Assessment Completed,Hal Dunn,Painter,Iva Cole,,hal.dunn@example.com,web,77
+Interview Requested,Ida Vale,Painter,Iva Cole,2026-11-20, IDA.VALE@example.com ,web,
+Offer Sent,Ida Vale,painter,Iva Cole,26 Nov 2026,ida.vale@example.com,web,
+Interview Requested,Ida Vale,Roofer,Gus Hale,2026-11-22,ida.vale@example.com,web,
+Offer Sent,"Kay, Lu",Roofer,Gus Hale,2026-11-23,kay.lu@example.com,web,
+Offer Sent,Lee Moe,Roofer,Gus Hale,2026-11-01,lee.moe@example.com,web,,extra
+
+Send Assessment,Max Ng,Roofer,Gus Hale,2026-11-01
+New candidate,,Roofer,Gus Hale,2026-11-01,,web,
