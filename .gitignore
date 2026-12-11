@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 out/
+
+# evidence/make_10k.py rebuilds these
+evidence/10k/input.csv
+evidence/10k/report.html
+evidence/10k/issues.csv
+evidence/10k/stuck-*.eml
+!evidence/10k/stuck-dana-wu.eml
