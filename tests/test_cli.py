@@ -100,7 +100,7 @@ def test_messy_file_is_handled_and_accounted_for(tmp_path):
     reasons = {int(r["Line"]): r["Reason"] for r in issues if r["Left Off Lists"] == "yes"}
     assert "blank row" in reasons[10]
     assert "exact duplicate of line 9" in reasons[11]
-    assert "line 13" in reasons[12]
+    assert "line 13" in reasons[12] and "latest status date kept" in reasons[12]
     assert "more values" in reasons[16]
     assert "no candidate name" in reasons[19]
 

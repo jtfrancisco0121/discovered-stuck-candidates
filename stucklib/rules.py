@@ -123,12 +123,16 @@ def _merge_duplicates(rows, config, issues):
     first_seen = {}
     unique = []
     for row in rows:
-        if row.raw in first_seen:
-            issues.append(Issue(line=row.line, reason=f"exact duplicate of line {first_seen[row.raw]}",
-                                outcome="Counted once (merged)", values=row.values))
-        else:
-            first_seen[row.raw] = row.line
+        first = first_seen.get(row.known or row.raw)
+        if first is None:
+            first_seen[row.known or row.raw] = row
             unique.append(row)
+            continue
+        if row.raw == first.raw:
+            reason = f"exact duplicate of line {first.line}"
+        else:
+            reason = f"duplicate of line {first.line} (differs only in columns the tool ignores)"
+        issues.append(Issue(line=row.line, reason=reason, outcome="Counted once (merged)", values=row.values))
 
     groups = {}
     for row in unique:
@@ -145,11 +149,17 @@ def _merge_duplicates(rows, config, issues):
         for row in group:
             if row is winner:
                 continue
+            if row.status_date == winner.status_date:
+                kept = "same date; furthest-along status kept"
+            elif row.status_date is None:
+                kept = "row with a date kept"
+            else:
+                kept = "latest status date kept"
             issues.append(Issue(
                 line=row.line,
                 reason=(f"conflicting status '{row.status}' ({row.date_text or 'no date'}) for the same "
                         f"candidate and job as line {winner.line} ('{winner.status}', "
-                        f"{winner.date_text or 'no date'}); the latest status date was kept"),
+                        f"{winner.date_text or 'no date'}); {kept}"),
                 outcome=f"Left out; line {winner.line} used instead",
                 values=row.values))
     return [row for row in unique if id(row) in winners]

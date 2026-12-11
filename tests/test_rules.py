@@ -238,6 +238,52 @@ def test_blank_date_and_no_manager_are_warned_but_kept(sample):
 
 # --- duplicates and conflicts on hand-made rows ---------------------------------------------
 
+def left_out_reason(result, line):
+    (issue,) = [i for i in result.issues if i.line == line and i.left_out]
+    return issue.reason
+
+
+def test_same_date_tie_reason_says_furthest_along_status_kept(config, write_csv):
+    path = write_csv(csv_text(
+        "Ann Doe,ann@example.com,Plumber,Mike,Send Assessment,2026-11-05,",
+        "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-05,",
+    ))
+    reason = left_out_reason(run(path, config), 2)
+    assert "same date" in reason and "furthest-along status kept" in reason
+    assert "latest status date" not in reason
+
+
+def test_different_dates_reason_says_latest_status_date_kept(config, write_csv):
+    path = write_csv(csv_text(
+        "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-01,",
+        "Ann Doe,ann@example.com,Plumber,Mike,Send Assessment,2026-11-05,",
+    ))
+    reason = left_out_reason(run(path, config), 2)
+    assert "latest status date kept" in reason and "furthest-along" not in reason
+
+
+def test_dated_row_beats_blank_date_reason(config, write_csv):
+    path = write_csv(csv_text(
+        "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-05,",
+        "Ann Doe,ann@example.com,Plumber,Mike,New candidate,,",
+    ))
+    reason = left_out_reason(run(path, config), 3)
+    assert "row with a date kept" in reason
+
+
+def test_rows_differing_only_in_an_ignored_column_are_a_duplicate_not_a_conflict(config, write_csv):
+    header = "Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date,Assessment Score,Source"
+    path = write_csv(csv_text(
+        "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-05,,web",
+        "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-05,,referral",
+        "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-05,,web",
+        header=header))
+    result = run(path, config)
+    assert len(result.entries) == 1 and result.entries[0].row.line == 2
+    assert left_out_reason(result, 3) == "duplicate of line 2 (differs only in columns the tool ignores)"
+    assert left_out_reason(result, 4) == "exact duplicate of line 2"
+    assert not any("conflicting" in i.reason for i in result.issues)
+
 def test_same_email_ignoring_case_and_spaces_is_the_same_person(config, write_csv):
     path = write_csv(csv_text(
         "Ann Doe,ANN@Example.com,Plumber,Mike,Offer Sent,2026-11-01,",

@@ -33,9 +33,10 @@ class Row:
     status_date: object  # datetime.date, or None when blank, unreadable or after today
     date_text: str
     score: str
-    raw: tuple           # all original values, trimmed
+    raw: tuple           # all original values, trimmed, including columns the tool ignores
     date_problem: str = ""    # e.g. "unreadable date '2026-02-30'": kept, marked "check the date"
     status_problem: str = ""  # e.g. "no status": kept, marked "check the status"
+    known: tuple = ()         # the values of the columns the tool reads: used to spot duplicates
 
     @property
     def values(self):
@@ -147,14 +148,16 @@ def _read_row(record, line, width, columns, config, as_of, result):
     values = {key: (raw[i] if i < len(raw) else "") for key, i in columns.items()}
     shown = {key: values.get(key, "") for key in FIELDS}
 
-    def leave_out(reason):
-        result.issues.append(Issue(line=line, reason=reason, outcome="Left off all lists", values=shown))
+    def leave_out(reason, values=shown):
+        result.issues.append(Issue(line=line, reason=reason, outcome="Left off all lists", values=values))
 
     if not any(raw):
         return leave_out("blank row")
     if len(record) > width:
+        # The values are shifted, so showing them by column would mislead: show the row as written instead.
         return leave_out(f"row has more values ({len(record)}) than the header has columns ({width}); "
-                         "maybe a comma inside a name")
+                         f"maybe a comma inside a name; the row as written: \"{','.join(record)}\"",
+                         values={key: "" for key in FIELDS})
     if not shown["name"] and not shown["email"]:
         return leave_out("no candidate name or email")
     status = config.status(shown["status"]) if shown["status"] else None
@@ -185,4 +188,5 @@ def _read_row(record, line, width, columns, config, as_of, result):
         raw=raw,
         date_problem=date_problem,
         status_problem=status_problem,
+        known=tuple(shown[key] for key in FIELDS),
     ))

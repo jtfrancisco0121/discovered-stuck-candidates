@@ -141,6 +141,13 @@ def test_row_with_too_many_values_goes_to_issues(config, write_csv):
     assert result.rows == [] and "more values" in result.issues[0].reason
 
 
+def test_row_with_too_many_values_shows_the_row_as_written_not_shifted_values(config, write_csv):
+    path = write_csv(csv_text("Doe, Ann,ann@example.com,Plumber,Mike,Offer Sent,2026-11-01,"))
+    (issue,) = read_export(path, config, AS_OF).issues
+    assert all(value == "" for value in issue.values.values())  # no shifted name, job or status
+    assert 'the row as written: "Doe, Ann,ann@example.com,Plumber,Mike,Offer Sent,2026-11-01,"' in issue.reason
+
+
 def test_row_with_missing_trailing_values_is_padded(config, write_csv):
     path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,Mike,Offer Sent"))
     (row,) = read_export(path, config, AS_OF).rows

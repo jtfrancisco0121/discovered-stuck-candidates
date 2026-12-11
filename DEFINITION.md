@@ -43,6 +43,8 @@ they can be changed for another customer without touching the code.
 | A date after "today" | Same as a date it cannot read (probably a typo): stays on the list, marked "check the date". |
 | A status the tool does not know, or no status | The candidate stays on the manager's list whatever the days, marked "check the status", with the next action "Check the status in the system". Listed under data issues. |
 | The same row twice, exactly | Counted once; the extra copy is listed under data issues. |
+| The same row twice, differing only in columns the tool ignores | Also a duplicate: counted once, the extra copy listed as "differs only in columns the tool ignores". |
+| A row with more values than the header (often a comma inside a name) | Left off the lists. The data issue shows the row as written, not values shifted into the wrong columns. |
 | The same person and job twice, with different statuses | The row with the latest status date is used; the others are listed under data issues. On the same date, the status furthest along wins. |
 | The same person on two jobs | Two separate entries, one per job. |
 | "The same person" | Same email (ignoring capitals and spaces); same name when the email is blank. |
