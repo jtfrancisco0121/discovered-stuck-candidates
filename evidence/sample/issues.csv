@@ -1,0 +1,19 @@
+Line,Reason,What the tool did,Left Off Lists,Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date,Assessment Score
+3,no status date,"On Mike Torres's list, marked 'days unknown, check the date'",no,Lena Lee,lena.lee@example.com,HVAC Technician,Mike Torres,Interview Requested,,64
+4,no status date,"On Mike Torres's list, marked 'days unknown, check the date'",no,Carla Nguyen,carla.nguyen@example.com,HVAC Technician,Mike Torres,Interview Scheduled,,
+6,"conflicting status 'Interview Scheduled' (2026-11-17) for the same candidate and job as line 48 ('New candidate', 2026-11-28); latest status date kept",Left out; line 48 used instead,yes,Rosa Lopez,rosa.lopez@example.com,Plumber,Mike Torres,Interview Scheduled,2026-11-17,85
+8,no hiring manager,On the No hiring manager list,no,Rosa Smith,rosa.smith@example.com,Electrician,,Offer Sent,29 Nov 2026,91
+10,no hiring manager,On the No hiring manager list,no,Hana Smith,hana.smith@example.com,Electrician,,Assessment Completed,21 Nov 2026,64
+18,no hiring manager,On the No hiring manager list,no,Eli Garcia,eli.garcia@example.com,Electrician,,Assessment Completed,22 Nov 2026,64
+20,no status date,"On Dana Wu's list, marked 'days unknown, check the date'",no,Pia Lee,pia.lee@example.com,Customer Service Rep,Dana Wu,Interview Requested,,91
+21,no hiring manager,On the No hiring manager list,no,Lena Lee,lena.lee@example.com,Electrician,,Interview Scheduled,2026-11-20,91
+22,no hiring manager,On the No hiring manager list,no,Ben Kim,ben.kim@example.com,Electrician,,New candidate,11/18/2026,64
+25,"conflicting status 'Offer Sent' (24 Nov 2026) for the same candidate and job as line 24 ('New candidate', 30 Nov 2026); latest status date kept",Left out; line 24 used instead,yes,Tara Reyes,tara.reyes@example.com,HVAC Technician,Mike Torres,Offer Sent,24 Nov 2026,85
+28,no hiring manager,On the No hiring manager list,no,Pia Lopez,pia.lopez@example.com,Electrician,,Interview Scheduled,2026-11-30,85
+32,no hiring manager,On the No hiring manager list,no,Hana Nguyen,hana.nguyen@example.com,Electrician,,New candidate,11/15/2026,85
+35,no hiring manager,On the No hiring manager list,no,Pia Lee,pia.lee@example.com,Electrician,,Assessment Completed,11/30/2026,
+40,no hiring manager,On the No hiring manager list,no,Ana Smith,ana.smith@example.com,Electrician,,Send Assessment,11/26/2026,72
+45,no hiring manager,On the No hiring manager list,no,Eli Kim,eli.kim@example.com,Electrician,,Offer Sent,,91
+45,no status date,"On the No hiring manager list, marked 'days unknown, check the date'",no,Eli Kim,eli.kim@example.com,Electrician,,Offer Sent,,91
+46,no status date,"On Dana Wu's list, marked 'days unknown, check the date'",no,Quinn Santos,quinn.santos@example.com,Office Assistant,Dana Wu,Send Assessment,,85
+47,exact duplicate of line 5,Counted once (merged),yes,Hana Lee,hana.lee@example.com,HVAC Technician,Mike Torres,Send Assessment,12 Nov 2026,

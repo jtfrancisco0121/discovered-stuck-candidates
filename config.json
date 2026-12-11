@@ -1,0 +1,29 @@
+{
+  "threshold_days": 7,
+  "date_formats": ["%Y-%m-%d", "%Y/%m/%d", "%d %b %Y", "%d %B %Y", "%b %d, %Y", "%B %d, %Y", "%b %d %Y", "%B %d %Y",
+                   "%m/%d/%Y", "%d/%m/%Y"],
+  "columns": {
+    "name": {"required": true, "aliases": ["Candidate Name", "Candidate", "Name", "Applicant", "Applicant Name", "Full Name"]},
+    "email": {"required": false, "aliases": ["Email", "E-mail", "Email Address", "Candidate Email"]},
+    "job": {"required": true, "aliases": ["Job Title", "Job", "Position", "Role"]},
+    "manager": {"required": true, "aliases": ["Hiring Manager", "Manager", "Hiring Manager Name"]},
+    "status": {"required": true, "aliases": ["Status", "Stage", "Candidate Status"]},
+    "status_date": {"required": true, "aliases": ["Status Date", "Status Updated", "Last Updated", "Date"]},
+    "score": {"required": false, "aliases": ["Assessment Score", "Score"]}
+  },
+  "statuses": [
+    {"name": "New candidate", "aliases": ["New"],
+     "why": "Not reviewed yet", "action": "Send the assessment, or reject"},
+    {"name": "Send Assessment", "aliases": ["Assessment Sent"],
+     "why": "Assessment not finished", "action": "Send a reminder, or close"},
+    {"name": "Assessment Completed",
+     "why": "Finished the assessment, nobody called", "action": "Call them (score: {score})"},
+    {"name": "Interview Requested",
+     "why": "Invited to interview, never booked", "action": "Call to book a time"},
+    {"name": "Interview Scheduled",
+     "why": "Interview likely passed, no outcome recorded", "action": "Record the outcome"},
+    {"name": "Offer Sent",
+     "why": "No answer to the offer", "action": "Follow up"},
+    {"name": "Rejected", "closed": true}
+  ]
+}
