@@ -235,3 +235,9 @@ def test_manager_names_are_grouped_ignoring_case_and_spaces(config, write_csv):
 def test_issues_are_in_line_order(sample):
     lines = [i.line for i in sample.issues]
     assert lines == sorted(lines)
+
+
+def test_no_manager_list_shows_stuck_first(sample):
+    categories = [e.category for e in sample.no_manager]
+    assert categories == ["stuck"] * 6 + ["not_stuck"] * 4
+    assert sample.no_manager[5].row.name == "Eli Kim"  # stuck, days unknown: last of the stuck

@@ -23,6 +23,7 @@ class Entry:
     days: object  # int, or None when the status date is blank
     why: str
     action: str
+    threshold: int = 0  # days allowed in this status before stuck
 
 
 @dataclass
@@ -46,9 +47,9 @@ def classify(row, config, as_of):
     action = status.action.replace("{score}", row.score or "not recorded")
     days = _days(row, as_of)
     if days is None:
-        return Entry(row, STUCK, None, f"{status.why} ({DAYS_UNKNOWN})", action)
+        return Entry(row, STUCK, None, f"{status.why} ({DAYS_UNKNOWN})", action, status.threshold_days)
     category = STUCK if days > status.threshold_days else NOT_STUCK
-    return Entry(row, category, days, status.why, action)
+    return Entry(row, category, days, status.why, action, status.threshold_days)
 
 
 def evaluate(parsed, config, as_of):
@@ -78,7 +79,7 @@ def evaluate(parsed, config, as_of):
     result.managers = sorted(result.by_manager, key=str.casefold)
     for name in result.by_manager:
         result.by_manager[name].sort(key=_most_days_first)
-    result.no_manager.sort(key=_most_days_first)
+    result.no_manager.sort(key=lambda e: (e.category != STUCK, *_most_days_first(e)))
 
     result.issues = sorted(issues, key=lambda i: (i.line, not i.left_out))
     counts = {"rows": parsed.data_rows, STUCK: 0, NOT_STUCK: 0, CLOSED: 0,
