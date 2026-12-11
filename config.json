@@ -1,6 +1,7 @@
 {
   "threshold_days": 7,
-  "date_formats": ["%Y-%m-%d", "%d %b %Y", "%d %B %Y", "%m/%d/%Y"],
+  "date_formats": ["%Y-%m-%d", "%Y/%m/%d", "%d %b %Y", "%d %B %Y", "%b %d, %Y", "%B %d, %Y", "%b %d %Y", "%B %d %Y",
+                   "%m/%d/%Y", "%d/%m/%Y"],
   "columns": {
     "name": {"required": true, "aliases": ["Candidate Name", "Candidate", "Name", "Applicant", "Applicant Name", "Full Name"]},
     "email": {"required": false, "aliases": ["Email", "E-mail", "Email Address", "Candidate Email"]},

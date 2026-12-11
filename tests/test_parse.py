@@ -30,6 +30,32 @@ def test_unreadable_date_raises(text):
         parse_date(text, FORMATS)
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("2026/11/15", date(2026, 11, 15)),
+    ("Nov 20, 2026", date(2026, 11, 20)),
+    ("November 20, 2026", date(2026, 11, 20)),
+    ("Nov 20 2026", date(2026, 11, 20)),
+    ("30/11/2026", date(2026, 11, 30)),   # day over 12: can only be day first
+    ("13/1/2026", date(2026, 1, 13)),
+])
+def test_settings_read_other_unambiguous_dates(config, text, expected):
+    assert parse_date(text, config.date_formats) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("11/12/2026", date(2026, 11, 12)),   # ambiguous: stays US month first
+    ("03/04/2026", date(2026, 3, 4)),
+])
+def test_settings_keep_ambiguous_slash_dates_month_first(config, text, expected):
+    assert parse_date(text, config.date_formats) == expected
+
+
+@pytest.mark.parametrize("text", ["31/11/2026", "13/13/2026", "2026-02-30", "Nov 31, 2026", "next week"])
+def test_settings_still_reject_impossible_dates(config, text):
+    with pytest.raises(ValueError):
+        parse_date(text, config.date_formats)
+
+
 # --- the sample ----------------------------------------------------------------
 
 def test_sample_reads_every_row_cleanly(config):

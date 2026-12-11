@@ -46,7 +46,7 @@ they can be changed for another customer without touching the code.
 | The same person and job twice, with different statuses | The row with the latest status date is used; the others are listed under data issues. On the same date, the status furthest along wins. |
 | The same person on two jobs | Two separate entries, one per job. |
 | "The same person" | Same email (ignoring capitals and spaces); same name when the email is blank. |
-| Dates | `2026-11-30`, `30 Nov 2026` and `11/30/2026` (US style: month first). |
+| Dates | `2026-11-30`, `2026/11/30`, `30 Nov 2026`, `Nov 30, 2026` and `11/30/2026`. Slash dates are read US style (month first); a date like `30/11/2026`, where the first number is over 12, can only be day first and is read that way. |
 | Columns in another order, or with other capitals or spacing | Matched by name, so it does not matter. Known other names (e.g. "Name" for "Candidate Name") are in the settings file. |
 | An extra column the tool does not know | Ignored, and mentioned in the report. |
 | A required column missing | The tool stops with a plain message naming the column. Nothing is written. |
