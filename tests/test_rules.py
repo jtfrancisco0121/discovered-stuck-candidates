@@ -157,6 +157,79 @@ def test_every_manager_is_known_even_with_nothing_stuck(config, write_csv):
     assert result.by_manager["Dana Wu"] == []
 
 
+def test_unknown_status_stays_on_the_managers_list_marked_check_the_status(config, write_csv):
+    path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,Mike,Hired,2026-11-25,"))
+    result = run(path, config)
+    (entry,) = result.by_manager["Mike"]
+    assert entry.category == "stuck" and entry.days == 5  # listed even inside 7 days: someone must fix it
+    assert "check the status" in entry.why and "Hired" in entry.why
+    assert entry.action == "Check the status in the system"
+    (issue,) = result.issues
+    assert not issue.left_out and "unknown status 'Hired'" in issue.reason
+    assert issue.outcome == "On Mike's list, marked 'check the status'"
+    assert result.counts == {"rows": 1, "stuck": 1, "not_stuck": 0, "closed": 0, "flagged": 0}
+
+
+def test_blank_status_stays_on_the_list_marked_check_the_status(config, write_csv):
+    path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,Mike,,2026-11-01,"))
+    result = run(path, config)
+    (entry,) = result.by_manager["Mike"]
+    assert "No status" in entry.why and "check the status" in entry.why
+    assert [i.reason for i in result.issues] == ["no status"]
+
+
+@pytest.mark.parametrize("date_text, reason", [
+    ("31/11/2026", "unreadable date '31/11/2026'"),
+    ("2026-12-05", "status date 2026-12-05 is after today (2026-11-30)"),
+])
+def test_bad_date_stays_on_the_list_marked_check_the_date(config, write_csv, date_text, reason):
+    path = write_csv(csv_text(f"Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,{date_text},"))
+    result = run(path, config)
+    (entry,) = result.by_manager["Mike"]
+    assert entry.days is None and entry.why == "No answer to the offer (days unknown, check the date)"
+    (issue,) = result.issues
+    assert not issue.left_out and reason in issue.reason
+    assert issue.outcome == "On Mike's list, marked 'days unknown, check the date'"
+
+
+def test_unknown_status_and_bad_date_with_no_manager_go_on_the_no_manager_list(config, write_csv):
+    path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,,On Hold,someday,"))
+    result = run(path, config)
+    (entry,) = result.no_manager
+    assert "check the status" in entry.why and "check the date" in entry.why
+    reasons = sorted(i.reason for i in result.issues)
+    assert reasons[:2] == ["no hiring manager", "unknown status 'On Hold' (not in the settings file)"]
+    assert reasons[2].startswith("unreadable date 'someday'")
+    assert not any(i.left_out for i in result.issues)
+
+
+def test_only_blank_rows_duplicates_and_nameless_rows_are_left_out(config, write_csv):
+    good = "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-01,"
+    path = write_csv(csv_text(
+        good, good,                                               # exact duplicate
+        "Ann Doe,ann@example.com,Plumber,Mike,New candidate,2026-10-01,",  # older conflicting status
+        ",,,,,,",                                                 # blank row
+        ",,Plumber,Mike,Offer Sent,2026-11-01,",                  # no name, no email
+        "Bo Ray,bo@example.com,Plumber,Mike,Hired,2026-11-01,",   # unknown status: kept
+        "Cy Park,cy@example.com,Plumber,Mike,Offer Sent,2026-02-30,",  # impossible date: kept
+        "Di Moss,di@example.com,Plumber,Mike,Offer Sent,2027-01-01,",  # future date: kept
+        "Ed Fry,ed@example.com,Plumber,Mike,,2026-11-01,",        # no status: kept
+    ))
+    result = run(path, config)
+    assert sorted(i.line for i in result.issues if i.left_out) == [3, 4, 5, 6]
+    assert sorted(e.row.name for e in result.by_manager["Mike"]) == ["Ann Doe", "Bo Ray", "Cy Park", "Di Moss",
+                                                                     "Ed Fry"]
+
+
+def test_unknown_status_in_a_conflict_does_not_crash_and_known_status_wins_a_tie(config, write_csv):
+    path = write_csv(csv_text(
+        "Ann Doe,ann@example.com,Plumber,Mike,Hired,2026-11-05,",
+        "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-05,",
+    ))
+    (entry,) = run(path, config).entries
+    assert entry.row.status == "Offer Sent"
+
+
 def test_blank_date_and_no_manager_are_warned_but_kept(sample):
     warnings = [i for i in sample.issues if not i.left_out]
     assert any(i.line == 3 and "no status date" in i.reason for i in warnings)  # Lena Lee, HVAC

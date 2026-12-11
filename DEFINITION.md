@@ -39,9 +39,9 @@ they can be changed for another customer without touching the code.
 |---|---|
 | No hiring manager | The candidate goes on a separate "No hiring manager" list for the office manager, with every open candidate who has no manager (stuck or not), so nobody is lost. |
 | No status date | The candidate stays on the list, marked "days unknown, check the date". Never dropped. |
-| A date the tool cannot read | Left off the lists and listed under data issues, with the line number. |
-| A date after "today" | Left off the lists and listed under data issues (probably a typo). |
-| A status the tool does not know | Left off the lists and listed under data issues. |
+| A date the tool cannot read | The candidate stays on the list, marked "days unknown, check the date", and the date is listed under data issues with the line number. Never dropped. |
+| A date after "today" | Same as a date it cannot read (probably a typo): stays on the list, marked "check the date". |
+| A status the tool does not know, or no status | The candidate stays on the manager's list whatever the days, marked "check the status", with the next action "Check the status in the system". Listed under data issues. |
 | The same row twice, exactly | Counted once; the extra copy is listed under data issues. |
 | The same person and job twice, with different statuses | The row with the latest status date is used; the others are listed under data issues. On the same date, the status furthest along wins. |
 | The same person on two jobs | Two separate entries, one per job. |
@@ -54,7 +54,8 @@ they can be changed for another customer without touching the code.
 | 10,000 rows or more | Handled in a few seconds. |
 
 **Nothing is lost silently.** Every row in the file ends up in exactly one of four groups: stuck, not stuck,
-closed (rejected), or flagged (a data issue). The tool prints the four counts at the end and checks that they add up
+closed (rejected), or flagged (left off the lists: only blank rows, duplicates, rows with no name and no email,
+and rows with more values than the header). The tool prints the four counts at the end and checks that they add up
 to the number of rows in the file.
 
 ## What comes out

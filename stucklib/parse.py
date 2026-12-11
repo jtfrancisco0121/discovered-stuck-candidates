@@ -1,6 +1,7 @@
 """Read the applicant export into clean rows, and list every row that cannot be used.
 
 Each data row ends up either in `rows` (usable) or in `issues` (left out, with the reason and its line number).
+A row with a date or status that someone can fix is kept, with the problem noted on the row.
 """
 
 import csv
@@ -28,11 +29,13 @@ class Row:
     email: str
     job: str
     manager: str
-    status: str          # the status name from the settings, e.g. "Offer Sent"
-    status_date: object  # datetime.date, or None when blank
+    status: str          # the status name from the settings, e.g. "Offer Sent"; as written if unknown
+    status_date: object  # datetime.date, or None when blank, unreadable or after today
     date_text: str
     score: str
-    raw: tuple           # all original values, trimmed: used to spot exact duplicates
+    raw: tuple           # all original values, trimmed
+    date_problem: str = ""    # e.g. "unreadable date '2026-02-30'": kept, marked "check the date"
+    status_problem: str = ""  # e.g. "no status": kept, marked "check the status"
 
     @property
     def values(self):
@@ -154,17 +157,20 @@ def _read_row(record, line, width, columns, config, as_of, result):
                          "maybe a comma inside a name")
     if not shown["name"] and not shown["email"]:
         return leave_out("no candidate name or email")
+    status = config.status(shown["status"]) if shown["status"] else None
+    status_problem = ""
     if not shown["status"]:
-        return leave_out("no status")
-    status = config.status(shown["status"])
-    if status is None:
-        return leave_out(f"unknown status '{shown['status']}' (not in the settings file)")
+        status_problem = "no status"
+    elif status is None:
+        status_problem = f"unknown status '{shown['status']}' (not in the settings file)"
+    date_problem = ""
     try:
         status_date = parse_date(shown["status_date"], config.date_formats)
     except ValueError as exc:
-        return leave_out(f"{exc}; expected e.g. 2026-11-30, 30 Nov 2026 or 11/30/2026")
+        status_date, date_problem = None, f"{exc}; expected e.g. 2026-11-30, 30 Nov 2026 or 11/30/2026"
     if status_date is not None and status_date > as_of:
-        return leave_out(f"status date {status_date.isoformat()} is after today ({as_of.isoformat()})")
+        status_date = None
+        date_problem = f"status date {shown['status_date']} is after today ({as_of.isoformat()})"
 
     result.rows.append(Row(
         line=line,
@@ -172,9 +178,11 @@ def _read_row(record, line, width, columns, config, as_of, result):
         email=shown["email"],
         job=shown["job"],
         manager=shown["manager"],
-        status=status.name,
+        status=status.name if status else shown["status"],
         status_date=status_date,
         date_text=shown["status_date"],
         score=shown["score"],
         raw=raw,
+        date_problem=date_problem,
+        status_problem=status_problem,
     ))

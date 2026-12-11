@@ -86,17 +86,18 @@ def test_messy_file_is_handled_and_accounted_for(tmp_path):
     assert proc.returncode == 0, proc.stderr
     rows, parts = counts_from(proc.stdout)
     assert rows == count_data_rows(MESSY) == 17
-    assert parts == [5, 3, 1, 8]  # stuck, not stuck, closed, flagged
+    assert parts == [8, 3, 1, 5]  # stuck, not stuck, closed, flagged
     assert "Source" in proc.stdout  # unknown column reported
 
     with open(out / "issues.csv", newline="", encoding="utf-8") as f:
         issues = list(csv.DictReader(f))
     left_out = sorted(int(r["Line"]) for r in issues if r["Left Off Lists"] == "yes")
-    assert left_out == [5, 6, 7, 10, 11, 12, 16, 19]
+    assert left_out == [10, 11, 12, 16, 19]
+    warnings = {int(r["Line"]): r["Reason"] for r in issues if r["Left Off Lists"] == "no" and r["Line"] != "1"}
+    assert "unknown status 'Hired'" in warnings[5]
+    assert "2026-02-30" in warnings[6]
+    assert "after today" in warnings[7]
     reasons = {int(r["Line"]): r["Reason"] for r in issues if r["Left Off Lists"] == "yes"}
-    assert "unknown status 'Hired'" in reasons[5]
-    assert "2026-02-30" in reasons[6]
-    assert "after today" in reasons[7]
     assert "blank row" in reasons[10]
     assert "exact duplicate of line 9" in reasons[11]
     assert "line 13" in reasons[12]
@@ -104,7 +105,9 @@ def test_messy_file_is_handled_and_accounted_for(tmp_path):
     assert "no candidate name" in reasons[19]
 
     gus = (out / "stuck-gus-hale.eml").read_text()
-    assert "Ava Stone" in gus and "Max Ng" in gus and "Ida Vale" in gus
+    assert "Ava Stone" in gus and "Max Ng" in gus and "Ida Vale" in gus and "Di Moss" in gus
+    iva = (out / "stuck-iva-cole.eml").read_text()
+    assert "Ed Fry" in iva and "Flo Wynn" in iva and "check the date" in iva
     assert "Kay, Lu" not in gus and "Ben Ortiz" not in gus  # 7 and 5 days: not stuck
     assert "Gil Roy" in (out / "stuck-no-hiring-manager.eml").read_text()
     assert "Hal Dunn" in (out / "stuck-iva-cole.eml").read_text()
@@ -205,7 +208,7 @@ def test_twelve_thousand_rows_run_fast_and_lose_nothing(tmp_path):
     rows, parts = counts_from(proc.stdout)
     assert rows == count_data_rows(path) == len(lines) - 1 > 12_000
     assert sum(parts) == rows
-    assert parts[3] > 0  # unknown status, future dates, duplicates and conflicts were flagged
+    assert parts[3] > 0  # duplicates and conflicts were flagged
     with open(tmp_path / "out" / "issues.csv", newline="", encoding="utf-8") as f:
         left_out = sum(1 for r in csv.DictReader(f) if r["Left Off Lists"] == "yes")
     assert left_out == parts[3]

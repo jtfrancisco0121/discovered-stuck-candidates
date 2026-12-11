@@ -70,7 +70,7 @@ def test_sample_reads_every_row_cleanly(config):
     assert first.status_date == date(2026, 11, 10)
 
 
-# --- rows that cannot be used ----------------------------------------------------
+# --- rows with fixable problems stay; rows that cannot be used go to issues ---------------
 
 def test_blank_date_row_is_kept(config, write_csv):
     path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,,"))
@@ -79,24 +79,26 @@ def test_blank_date_row_is_kept(config, write_csv):
     assert result.issues == []
 
 
-def test_unreadable_date_goes_to_issues_with_line(config, write_csv):
+def test_unreadable_date_row_is_kept_with_the_date_problem(config, write_csv):
     path = write_csv(csv_text(
         "Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-11-01,",
         "Bo Ray,bo@example.com,Plumber,Mike,Offer Sent,31/11/2026,",
     ))
     result = read_export(path, config, AS_OF)
-    assert [r.name for r in result.rows] == ["Ann Doe"]
-    (issue,) = result.issues
-    assert issue.line == 3
-    assert "31/11/2026" in issue.reason and "date" in issue.reason.lower()
-    assert issue.values["name"] == "Bo Ray"
+    assert [r.name for r in result.rows] == ["Ann Doe", "Bo Ray"]
+    assert result.issues == []
+    bo = result.rows[1]
+    assert bo.line == 3 and bo.status_date is None and bo.date_text == "31/11/2026"
+    assert "unreadable date '31/11/2026'" in bo.date_problem
+    assert result.rows[0].date_problem == ""
 
 
-def test_future_date_goes_to_issues(config, write_csv):
+def test_future_date_row_is_kept_with_the_date_problem(config, write_csv):
     path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,Mike,Offer Sent,2026-12-01,"))
     result = read_export(path, config, AS_OF)
-    assert result.rows == []
-    assert "after" in result.issues[0].reason and result.issues[0].line == 2
+    assert result.issues == []
+    (row,) = result.rows
+    assert row.status_date is None and "after today" in row.date_problem and "2026-12-01" in row.date_problem
 
 
 def test_date_equal_to_today_is_fine(config, write_csv):
@@ -104,17 +106,21 @@ def test_date_equal_to_today_is_fine(config, write_csv):
     assert len(read_export(path, config, AS_OF).rows) == 1
 
 
-def test_unknown_status_goes_to_issues(config, write_csv):
+def test_unknown_status_row_is_kept_with_the_status_problem(config, write_csv):
     path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,Mike,Hired,2026-11-01,"))
     result = read_export(path, config, AS_OF)
-    assert result.rows == []
-    assert "Hired" in result.issues[0].reason
+    assert result.issues == []
+    (row,) = result.rows
+    assert row.status == "Hired" and "unknown status 'Hired'" in row.status_problem
+    assert row.status_date == date(2026, 11, 1)
 
 
-def test_blank_status_goes_to_issues(config, write_csv):
+def test_blank_status_row_is_kept_with_the_status_problem(config, write_csv):
     path = write_csv(csv_text("Ann Doe,ann@example.com,Plumber,Mike,,2026-11-01,"))
     result = read_export(path, config, AS_OF)
-    assert result.rows == [] and "no status" in result.issues[0].reason.lower()
+    assert result.issues == []
+    (row,) = result.rows
+    assert row.status == "" and row.status_problem == "no status"
 
 
 def test_row_without_name_or_email_goes_to_issues(config, write_csv):
@@ -153,7 +159,7 @@ def test_all_blank_row_goes_to_issues_but_empty_lines_are_skipped(config, write_
 def test_quoted_value_with_line_break_keeps_line_numbers_right(config, write_csv):
     path = write_csv(csv_text(
         '"Ann\nDoe",ann@example.com,Plumber,Mike,Offer Sent,2026-11-01,',
-        "Bo Ray,bo@example.com,Plumber,Mike,Hired,2026-11-01,",
+        ",,Plumber,Mike,Offer Sent,2026-11-01,",
     ))
     result = read_export(path, config, AS_OF)
     assert result.rows[0].line == 2

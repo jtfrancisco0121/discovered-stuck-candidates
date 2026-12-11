@@ -10,6 +10,7 @@ from stucklib.parse import Issue, clean
 
 STUCK, NOT_STUCK, CLOSED = "stuck", "not_stuck", "closed"
 DAYS_UNKNOWN = "days unknown, check the date"
+CHECK_STATUS = "check the status"
 
 
 class AccountingError(Exception):
@@ -41,7 +42,13 @@ class Result:
 
 
 def classify(row, config, as_of):
-    status = config.status(row.status)
+    status = config.status(row.status) if not row.status_problem else None
+    if status is None:
+        # Unknown or blank status: always listed, so someone fixes it in the system.
+        why = f"Status '{row.status}' is not a known status" if row.status else "No status"
+        days = _days(row, as_of)
+        why = f"{why} ({CHECK_STATUS}{'; ' + DAYS_UNKNOWN if days is None else ''})"
+        return Entry(row, STUCK, days, why, "Check the status in the system", config.threshold_days)
     if status.closed:
         return Entry(row, CLOSED, _days(row, as_of), "", "")
     action = status.action.replace("{score}", row.score or "not recorded")
@@ -66,9 +73,12 @@ def evaluate(parsed, config, as_of):
         if not entry.row.manager:
             result.no_manager.append(entry)
             issues.append(_warning(entry, "no hiring manager", "On the No hiring manager list"))
+        where = f"On {entry.row.manager}'s list" if entry.row.manager else "On the No hiring manager list"
+        if entry.row.status_problem:
+            issues.append(_warning(entry, entry.row.status_problem, f"{where}, marked '{CHECK_STATUS}'"))
         if entry.days is None:
-            where = f"On {entry.row.manager}'s list" if entry.row.manager else "On the No hiring manager list"
-            issues.append(_warning(entry, "no status date", f"{where}, marked '{DAYS_UNKNOWN}'"))
+            reason = entry.row.date_problem or "no status date"
+            issues.append(_warning(entry, reason, f"{where}, marked '{DAYS_UNKNOWN}'"))
 
     for entry in result.entries:
         if entry.row.manager:
@@ -125,7 +135,8 @@ def _merge_duplicates(rows, config, issues):
         groups.setdefault((_person(row), clean(row.job).casefold()), []).append(row)
 
     def newest(row):
-        return (row.status_date is not None, row.status_date or date.min, config.status(row.status).rank, row.line)
+        status = None if row.status_problem else config.status(row.status)
+        return (row.status_date is not None, row.status_date or date.min, status.rank if status else -1, row.line)
 
     winners = set()
     for group in groups.values():
