@@ -19,7 +19,9 @@ The same for every customer:
 
 - Reading the export by column name, in any order. Extra columns are ignored.
 - Deciding who is stuck from the settings file, not from rules in the code.
-- Handling messy rows, and listing every row it leaves out or doubts in issues.csv.
+- Handling messy rows: a bad date or status stays on the list marked "check the date" or "check the status".
+  Only blank rows, duplicates, rows with no name and no email, and rows broken by an extra comma are left out.
+  Every problem is listed in issues.csv.
 - The email drafts, report.html, and the check that every row is counted exactly once.
 
 Different for each customer: the settings file, with their status names, "why stuck" and next-action text, days
@@ -30,7 +32,7 @@ Still needs work:
 - To change one status or one column name, a settings file must repeat the whole list.
 - The tool knows seven columns, and the export must have a Hiring Manager column (blank managers are fine: they go
   on the "No hiring manager" list). Using any other column needs a code change.
-- Two reasons in issues.csv are worded wrongly (an ignored-column duplicate, a same-date tie); the row kept is right.
+- A blank job title is shown as "(no job title)" but not listed as a problem.
 - The email wording is the same for everyone.
 - There is no way yet to keep 200 settings files and run them all.
 
