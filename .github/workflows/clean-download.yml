@@ -1,10 +1,10 @@
-# Does the tool work for someone outside our machines? "outside-machine" downloads the public ZIP of this
-# commit with no token and no checkout, then runs README step 3 exactly as written. "tests" runs pytest.
+# The same check as scripts/outside-machine-check.sh, on clean macOS and Ubuntu runners, for when the account has
+# GitHub Actions minutes. "outside-machine" downloads the public ZIP of the chosen commit with no token and no
+# checkout, then runs README step 3 exactly as written. "tests" runs pytest. Run it by hand from the Actions tab
+# (no push or pull_request triggers, so commits do not get a red X while Actions is unavailable).
 name: clean-download
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -18,8 +18,8 @@ jobs:
         os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     env:
-      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      ZIP_URL: https://github.com/${{ github.repository }}/archive/${{ github.event.pull_request.head.sha || github.sha }}.zip
+      SHA: ${{ github.sha }}
+      ZIP_URL: https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip
       # README step 3: the command, and the line its output must end with.
       STEP3: python3 stuck.py tests/fixtures/sample-export.csv --as-of 2026-11-30
       EXPECTED: "Counts: 47 rows = 24 stuck + 16 not stuck + 4 closed + 3 flagged (adds up)"
