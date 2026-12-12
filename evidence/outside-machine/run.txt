@@ -1,0 +1,32 @@
+# Date: 2026-12-13 06:21:15 PST
+# Machine: macOS 26.6.2, arm64
+# Branch ZIP downloaded anonymously (no token, no git), run with env -i and /usr/bin/python3
+$ cd /tmp/stranger.zy4xYc
+$ curl -fsSL -o tool.zip https://github.com/jtfrancisco0121/discovered-stuck-candidates/archive/refs/heads/fix/outside-machine-check.zip
+exit=0
+$ unzip -q tool.zip && cd discovered-stuck-candidates-fix-outside-machine-check
+$ env -i HOME=$HOME PATH=<dir with only python3 -> /usr/bin/python3>:/usr/bin:/bin python3 --version
+Python 3.9.6
+$ env -i HOME=$HOME PATH=<same> python3 stuck.py tests/fixtures/sample-export.csv --as-of 2026-11-30
+Stuck candidates as of 2026-11-30 (file: sample-export.csv)
+  Dana Wu: 12 stuck
+  Mike Torres: 6 stuck
+  No hiring manager: 10 open, 6 stuck -> out/stuck-no-hiring-manager.eml
+  Email drafts: 3 in out/
+  Data issues: 18 (3 rows left off the lists) -> out/issues.csv
+  Full report: out/report.html
+Counts: 47 rows = 24 stuck + 16 not stuck + 4 closed + 3 flagged (adds up)
+exit=0
+$ ls out
+issues.csv
+report.html
+stuck-dana-wu.eml
+stuck-mike-torres.eml
+stuck-no-hiring-manager.eml
+# Elapsed, download to drafts: 2.499 s
+
+# The submitted link, with and without the trailing '.' (anonymous):
+$ curl -s -o /dev/null -w '%{http_code}' https://github.com/jtfrancisco0121/discovered-stuck-candidates
+200
+$ curl -s -o /dev/null -w '%{http_code}' https://github.com/jtfrancisco0121/discovered-stuck-candidates.
+404
