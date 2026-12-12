@@ -1,5 +1,14 @@
 # Stuck candidates
 
+Get it:
+
+- Repository: https://github.com/jtfrancisco0121/discovered-stuck-candidates
+- Download (the ZIP is attached to the latest release): https://github.com/jtfrancisco0121/discovered-stuck-candidates/releases/latest
+
+To check that it works from a clean computer (Mac or Linux), run `bash scripts/outside-machine-check.sh` from the
+tool's folder. It downloads the public ZIP into a new temp folder with no login, runs step 3 below and says PASS or
+FAIL, with the time it took.
+
 Turns the weekly applicant export into one "stuck candidates" email draft per hiring manager, ready to send.
 
 Each draft has one short block per candidate: who they are and which job, then their status, why they are stuck, how
