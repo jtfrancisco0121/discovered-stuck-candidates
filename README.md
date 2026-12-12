@@ -1,5 +1,12 @@
 # Stuck candidates
 
+[![clean-download](https://github.com/jtfrancisco0121/discovered-stuck-candidates/actions/workflows/clean-download.yml/badge.svg)](https://github.com/jtfrancisco0121/discovered-stuck-candidates/actions/workflows/clean-download.yml)
+
+Get it:
+
+- Repository: https://github.com/jtfrancisco0121/discovered-stuck-candidates
+- Download (the ZIP is attached to the latest release): https://github.com/jtfrancisco0121/discovered-stuck-candidates/releases/latest
+
 Turns the weekly applicant export into one "stuck candidates" email draft per hiring manager, ready to send.
 
 Each draft has one short block per candidate: who they are and which job, then their status, why they are stuck, how
