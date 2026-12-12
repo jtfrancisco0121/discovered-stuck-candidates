@@ -22,7 +22,7 @@ jobs:
       ZIP_URL: https://github.com/${{ github.repository }}/archive/${{ github.event.pull_request.head.sha || github.sha }}.zip
       # README step 3: the command, and the line its output must end with.
       STEP3: python3 stuck.py tests/fixtures/sample-export.csv --as-of 2026-11-30
-      EXPECTED: "Counts: 48 rows = 24 stuck + 16 not stuck + 4 closed + 3 flagged (adds up)"
+      EXPECTED: "Counts: 47 rows = 24 stuck + 16 not stuck + 4 closed + 3 flagged (adds up)"
     steps:
       - uses: actions/setup-python@v5
         with:
